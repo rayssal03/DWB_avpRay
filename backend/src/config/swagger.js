@@ -20,7 +20,7 @@ const swaggerOptions = {
         bearerAuth: {
           type: "http",
           scheme: "bearer",
-          description: "Informe o token no formato: Bearer TOKEN_SECRETO"
+          description: "Informe o JWT retornado pelo login."
         }
       }
     }

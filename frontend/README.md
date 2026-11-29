@@ -1,19 +1,49 @@
-# React + Vite
+# Frontend — Biblioteca de Livros
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação React + Vite para cadastro/login de usuários e gerenciamento de livros
+pela API do backend.
 
-Currently, two official plugins are available:
+## Requisitos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js e npm
+- Backend em execução em `http://localhost:3000`
 
-## React Compiler
+## Configuração e execução
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+No diretório `frontend`, instale as dependências e configure a URL da API:
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+```bash
+npm install
+copy .env.example .env
+npm run dev
+```
 
-## Expanding the ESLint configuration
+O `.env.example` usa `VITE_API_URL=/api`. Durante o desenvolvimento, o Vite
+encaminha `/api` para `http://localhost:3000`, removendo o prefixo antes de
+enviar a requisição ao Express.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Em outro terminal, inicie o backend:
+
+```bash
+cd ../backend
+npm run dev
+```
+
+Para usar outra origem de API, defina `VITE_API_URL` no `.env` do frontend. Em
+produção, configure o servidor que hospeda o frontend para encaminhar `/api` ao
+backend, ou forneça uma origem com CORS habilitado no backend.
+
+## Funcionalidades
+
+- Cadastro e login pela API.
+- JWT mantido em `sessionStorage` e enviado como `Authorization: Bearer <token>`.
+- Listagem, cadastro, edição e exclusão de livros.
+- Logout e encerramento da sessão após resposta HTTP 401.
+- Feedback de carregamento, sucesso, erro e lista vazia.
+
+## Build e lint
+
+```bash
+npm run build
+npm run lint
+```

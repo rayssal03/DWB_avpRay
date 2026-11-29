@@ -1,125 +1,142 @@
 import { useState } from "react";
+import api, { mensagemErroApi } from "../api";
 
-export default function CadastrarUsuario() {
+export default function CadastrarUsuario({ onIrParaLogin, onVoltar }) {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
-
-  const [mensagem, setMensagem] = useState("");
   const [erro, setErro] = useState("");
+  const [sucesso, setSucesso] = useState("");
+  const [carregando, setCarregando] = useState(false);
 
-  function cadastrar(evento) {
+  async function cadastrar(evento) {
     evento.preventDefault();
-
-    setMensagem("");
     setErro("");
+    setSucesso("");
 
     if (senha !== confirmarSenha) {
       setErro("As senhas não coincidem!");
       return;
     }
 
-    setMensagem("Formulário preenchido corretamente!");
+    setCarregando(true);
+
+    try {
+      const resposta = await api.post("/usuarios", { nome, email, senha });
+      setSucesso(resposta.data?.message || "Usuário cadastrado com sucesso.");
+      setNome("");
+      setEmail("");
+      setSenha("");
+      setConfirmarSenha("");
+    } catch (error) {
+      setErro(mensagemErroApi(error, "Não foi possível cadastrar o usuário."));
+    } finally {
+      setCarregando(false);
+    }
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-      <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
-        <h1 className="text-3xl font-bold text-blue-600 text-center mb-2">
-          Criar uma conta
-        </h1>
+    <main className="auth-page">
+      <section className="auth-card">
+        <header className="auth-header">
+          <h1>Criar uma conta</h1>
+          <p>Preencha os dados para se cadastrar.</p>
+        </header>
 
-        <p className="text-center text-gray-500 mb-6">
-          Preencha os dados para se cadastrar.
-        </p>
+        <div className="auth-body">
+          {sucesso ? (
+            <div>
+              <p role="status" className="mensagem-alerta mensagem-sucesso">
+                {sucesso}
+              </p>
+              <button
+                type="button"
+                onClick={onIrParaLogin}
+                className="btn-vinho"
+              >
+                Ir para login
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={cadastrar} className="auth-form">
+              <div className="form-group">
+                <label htmlFor="nome">Nome completo</label>
+                <input
+                  id="nome"
+                  type="text"
+                  value={nome}
+                  onChange={(evento) => setNome(evento.target.value)}
+                  placeholder="Digite seu nome"
+                  maxLength={100}
+                  required
+                />
+              </div>
 
-        <form onSubmit={cadastrar} className="space-y-4">
-          <div>
-            <label htmlFor="nome" className="block mb-1 font-medium">
-              Nome completo
-            </label>
+              <div className="form-group">
+                <label htmlFor="email">E-mail</label>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(evento) => setEmail(evento.target.value)}
+                  placeholder="seu@email.com"
+                  maxLength={191}
+                  required
+                />
+              </div>
 
-            <input
-              id="nome"
-              type="text"
-              value={nome}
-              onChange={(evento) => setNome(evento.target.value)}
-              placeholder="Digite seu nome"
-              required
-              className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+              <div className="form-group">
+                <label htmlFor="senha">Senha</label>
+                <input
+                  id="senha"
+                  type="password"
+                  value={senha}
+                  onChange={(evento) => setSenha(evento.target.value)}
+                  placeholder="Digite uma senha"
+                  minLength={8}
+                  maxLength={72}
+                  required
+                />
+              </div>
 
-          <div>
-            <label htmlFor="email" className="block mb-1 font-medium">
-              E-mail
-            </label>
+              <div className="form-group">
+                <label htmlFor="confirmarSenha">Confirmar senha</label>
+                <input
+                  id="confirmarSenha"
+                  type="password"
+                  value={confirmarSenha}
+                  onChange={(evento) => setConfirmarSenha(evento.target.value)}
+                  placeholder="Digite a senha novamente"
+                  maxLength={72}
+                  required
+                />
+              </div>
 
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(evento) => setEmail(evento.target.value)}
-              placeholder="seu@email.com"
-              required
-              className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+              <button
+                type="submit"
+                disabled={carregando}
+                className="btn-vinho"
+              >
+                {carregando ? "Cadastrando..." : "Criar conta"}
+              </button>
+            </form>
+          )}
 
-          <div>
-            <label htmlFor="senha" className="block mb-1 font-medium">
-              Senha
-            </label>
+          {erro && (
+            <p role="alert" className="mensagem-alerta mensagem-erro">
+              {erro}
+            </p>
+          )}
 
-            <input
-              id="senha"
-              type="password"
-              value={senha}
-              onChange={(evento) => setSenha(evento.target.value)}
-              placeholder="Digite uma senha"
-              minLength={8}
-              required
-              className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="confirmarSenha" className="block mb-1 font-medium">
-              Confirmar senha
-            </label>
-
-            <input
-              id="confirmarSenha"
-              type="password"
-              value={confirmarSenha}
-              onChange={(evento) => setConfirmarSenha(evento.target.value)}
-              placeholder="Digite a senha novamente"
-              required
-              className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 cursor-pointer"
-          >
-            Criar conta
-          </button>
-        </form>
-
-        {mensagem && (
-          <p role="status" className="mt-4 text-center text-green-600">
-            {mensagem}
+          <p className="auth-footer">
+            Já tem conta?{" "}
+            <button type="button" onClick={onVoltar}>
+              Voltar para login
+            </button>
           </p>
-        )}
-
-        {erro && (
-          <p role="alert" className="mt-4 text-center text-red-600">
-            {erro}
-          </p>
-        )}
-      </div>
+        </div>
+      </section>
     </main>
   );
 }

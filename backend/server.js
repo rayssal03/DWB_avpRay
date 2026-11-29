@@ -1,26 +1,12 @@
-import express from "express";
 import "dotenv/config";
-import swaggerUi from "swagger-ui-express";
-import swaggerSpec from "./src/config/swagger.js";
-import livrosRoutes from "./src/routes/livrosRoutes.js";
+import app from "./src/app.js";
 import prisma from "./src/config/prisma.js";
 
-const app = express();
 const port = 3000;
 
-app.use(express.json());
-
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-
-app.get("/", (req, res) => {
-  res.json({
-    mensagem: "Servidor Express funcionando!",
-    disciplina: "Desenvolvimento de Websites",
-    bimestre: "3º bimestre"
-  });
-});
-
-app.use("/livros", livrosRoutes);
+if (!process.env.JWT_SECRET) {
+  throw new Error("A variável JWT_SECRET deve estar definida.");
+}
 
 try {
   await prisma.$connect();
