@@ -2,7 +2,7 @@ import express from "express";
 import "dotenv/config";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./src/config/swagger.js";
-import alunosRoutes from "./src/routes/alunosRoutes.js";
+import livrosRoutes from "./src/routes/livrosRoutes.js";
 import prisma from "./src/config/prisma.js";
 
 const app = express();
@@ -20,7 +20,7 @@ app.get("/", (req, res) => {
   });
 });
 
-app.use("/alunos", alunosRoutes);
+app.use("/livros", livrosRoutes);
 
 try {
   await prisma.$connect();

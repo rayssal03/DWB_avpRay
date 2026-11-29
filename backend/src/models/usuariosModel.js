@@ -16,7 +16,7 @@ export function cadastrarUsuario({ nome, email, senhaHash }) {
   });
 }
 
-export function buscarPorEmail({ email }) {
+export function buscarPorEmail(email) {
   return prisma.usuario.findUnique({
     where: {
       email

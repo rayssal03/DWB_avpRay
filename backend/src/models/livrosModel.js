@@ -1,24 +1,37 @@
 import prisma from "../config/prisma.js";
 
-export function criarAluno({ nome, turma }) {
-  return prisma.aluno.create({
+export function criarLivro({ nome, genero }) {
+  return prisma.livro.create({
     data: {
       nome,
-      turma
+      genero
     }
   });
 }
 
 export function listarTodos() {
-  return prisma.aluno.findMany({
+  return prisma.livro.findMany({
     orderBy: {
       id: "asc"
     }
   });
 }
 
-export function listarAlunoPorId() {}
+export function listarLivroPorId(id) {
+  return prisma.livro.findUnique({
+    where: { id }
+  });
+}
 
-export function editarAluno() {}
+export function editarLivro(id, dados) {
+  return prisma.livro.update({
+    where: { id },
+    data: dados
+  });
+}
 
-export function excluirAluno() {}
+export function excluirLivro(id) {
+  return prisma.livro.delete({
+    where: { id }
+  });
+}

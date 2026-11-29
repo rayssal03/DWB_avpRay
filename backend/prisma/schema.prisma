@@ -12,12 +12,12 @@ datasource db {
   provider = "mysql"
 }
 
-model Aluno{
-  id    Int     @id @default(autoincrement())
-  nome  String  @db.VarChar(100)
-  turma String  @db.VarChar(20)
+model Livro {
+  id     Int    @id @default(autoincrement())
+  nome   String @db.VarChar(100)
+  genero String @db.VarChar(50)
 
-  @@map("alunos")
+  @@map("livros")
 }
 
 model Usuario{

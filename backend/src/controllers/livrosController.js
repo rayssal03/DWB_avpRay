@@ -1,76 +1,88 @@
-import * as alunosModel from "../models/alunosModel.js";
+import * as livrosModel from "../models/livrosModel.js";
 
-export async function listarAlunos(req, res) {
-  const alunos = await alunosModel.listarTodos();
-
-  res.json(alunos);
+export async function listarLivros(req, res) {
+  const livros = await livrosModel.listarTodos();
+  res.json(livros);
 }
 
-export function buscarAluno(req, res) {
+export async function buscarLivro(req, res) {
   const id = Number(req.params.id);
 
-  const aluno = alunos.find((aluno) => aluno.id === id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ mensagem: "ID inválido" });
+  }
 
-  if (!aluno) {
-    return res.status(404).json({
-      message: "Aluno não encontrado"
+  const livro = await livrosModel.listarLivroPorId(id);
+
+  if (!livro) {
+    return res.status(404).json({ mensagem: "Livro não encontrado" });
+  }
+
+  res.json(livro);
+}
+
+export async function cadastrarLivro(req, res) {
+  const { nome, genero } = req.body;
+
+  if (!nome || !genero) {
+    return res.status(400).json({
+      mensagem: "Nome e gênero são obrigatórios"
     });
   }
 
-  res.json(aluno);
-}
-
-export async function cadastrarAluno(req, res) {
-  const { nome, turma } = req.body;
-
-  const aluno = await alunosModel.criar({
-    nome,
-    turma
-  });
+  const livro = await livrosModel.criarLivro({ nome, genero });
 
   res.status(201).json({
-    mensagem: "Aluno cadastrado com sucesso",
-    aluno
+    mensagem: "Livro cadastrado com sucesso",
+    livro
   });
 }
 
-export function editarAluno(req, res) {
+export async function editarLivro(req, res) {
   const id = Number(req.params.id);
-  const { nome, turma } = req.body;
+  const { nome, genero } = req.body;
 
-  const aluno = alunos.find((aluno) => aluno.id === id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ mensagem: "ID inválido" });
+  }
 
-  if (!aluno) {
-    return res.status(404).json({
-      message: "Aluno não encontrado"
+  const livroExistente = await livrosModel.listarLivroPorId(id);
+
+  if (!livroExistente) {
+    return res.status(404).json({ mensagem: "Livro não encontrado" });
+  }
+
+  if (!nome && !genero) {
+    return res.status(400).json({
+      mensagem: "Informe ao menos nome ou gênero"
     });
   }
 
-  if (nome) {
-    aluno.nome = nome;
-  }
-
-  if (turma) {
-    aluno.turma = turma;
-  }
-
-  res.json(aluno);
-}
-
-export function removerAluno(req, res) {
-  const id = Number(req.params.id);
-
-  const alunoIndex = alunos.findIndex((aluno) => aluno.id === id);
-
-  if (alunoIndex === -1) {
-    return res.status(404).json({
-      message: "Aluno não encontrado"
-    });
-  }
-
-  alunos.splice(alunoIndex, 1);
+  const livro = await livrosModel.editarLivro(id, {
+    ...(nome && { nome }),
+    ...(genero && { genero })
+  });
 
   res.json({
-    message: "Aluno removido com sucesso"
+    mensagem: "Livro atualizado com sucesso",
+    livro
   });
+}
+
+export async function removerLivro(req, res) {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ mensagem: "ID inválido" });
+  }
+
+  const livroExistente = await livrosModel.listarLivroPorId(id);
+
+  if (!livroExistente) {
+    return res.status(404).json({ mensagem: "Livro não encontrado" });
+  }
+
+  await livrosModel.excluirLivro(id);
+
+  res.json({ mensagem: "Livro removido com sucesso" });
 }

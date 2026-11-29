@@ -4,10 +4,10 @@ const swaggerOptions = {
   definition: {
     openapi: "3.0.0",
     info: {
-      title: "Sistema de alunos",
+      title: "Sistema de livros",
       version: "1.0.0",
       description:
-        "Documentação de API de alunos com Node.js, Express e rotas protegidas por token"
+        "Documentação da API de livros com Node.js, Express e rotas protegidas por token"
     },
     servers: [
       {
@@ -25,7 +25,7 @@ const swaggerOptions = {
       }
     }
   },
-  apis: ["../../server.js"]
+  apis: ["./src/routes/*.js"]
 };
 
 const swaggerSpec = swaggerJsdoc(swaggerOptions);
